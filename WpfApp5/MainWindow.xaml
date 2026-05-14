@@ -8,12 +8,10 @@
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
-        <!-- Боковая панель навигации -->
         <StackPanel Grid.Column="0" Background="#F3F3F3">
             <TextBlock Text="НАВИГАЦИЯ" Margin="10,20" FontWeight="Bold" HorizontalAlignment="Center"/>
 
             <Button x:Name="BtnCatalog" Content="Каталог книг" Click="Nav_Click" Margin="10,5" Height="35"/>
-            <!-- Имя кнопки теперь BtnMyLists для соответствия коду -->
             <Button x:Name="BtnLists" Content="Мои списки" Click="Nav_Click" Margin="10,5" Height="35"/>
 
             <Separator Margin="10,10"/>
