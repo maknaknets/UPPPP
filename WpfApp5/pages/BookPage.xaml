@@ -1,0 +1,54 @@
+﻿<Page x:Class="WpfApp5.pages.BookPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      xmlns:models="clr-namespace:WpfApp5.models"
+      mc:Ignorable="d"
+      Title="Детали книги" d:DesignHeight="600" d:DesignWidth="800">
+
+	<Page.Resources>
+		<models:PathToImageConverter x:Key="ImgConverter"/>
+	</Page.Resources>
+
+	<ScrollViewer>
+		<StackPanel Margin="20">
+			<Button Content="← Назад в каталог" HorizontalAlignment="Left" Click="BtnBack_Click" Padding="10,5"/>
+
+			<Grid Margin="0,20">
+				<Grid.ColumnDefinitions>
+					<ColumnDefinition Width="300"/>
+					<ColumnDefinition Width="*"/>
+				</Grid.ColumnDefinitions>
+
+				<!-- Большая обложка книги -->
+				<Image Source="{Binding CoverPath, Converter={StaticResource ImgConverter}}"
+                       Height="400" Stretch="Uniform" HorizontalAlignment="Left"/>
+
+				<StackPanel Grid.Column="1" Margin="20,0,0,0">
+					<TextBlock Text="{Binding Title}" FontSize="24" FontWeight="Bold" TextWrapping="Wrap"/>
+					<TextBlock Text="Описание:" Margin="0,15,0,5" FontWeight="SemiBold"/>
+					<TextBlock Text="{Binding Description}" FontSize="16" TextWrapping="Wrap"/>
+
+					<!-- Кнопки добавления в списки -->
+					<StackPanel Orientation="Horizontal" Margin="0,20">
+						<Button x:Name="BtnAddToReading" Content="Хочу прочитать" Click="BtnAddToReading_Click"
+                                Padding="15,10" Background="#3498DB" Foreground="White" FontWeight="Bold"/>
+						<Button x:Name="BtnMarkAsRead" Content="Прочитано" Click="BtnMarkAsRead_Click"
+                                Margin="10,0,0,0" Padding="15,10"/>
+					</StackPanel>
+				</StackPanel>
+			</Grid>
+
+			<Separator Margin="0,20"/>
+
+			<!-- Форма жалобы -->
+			<StackPanel x:Name="ComplaintSection">
+				<TextBlock Text="Оставить отзыв или жалобу:" FontSize="18" FontWeight="SemiBold"/>
+				<TextBox x:Name="TxtComplaint" Height="100" Margin="0,10" TextWrapping="Wrap" AcceptsReturn="True"/>
+				<Button Content="Отправить" HorizontalAlignment="Right" Width="150" Height="35"
+                        Click="BtnSendComplaint_Click" Background="#E74C3C" Foreground="White" FontWeight="Bold"/>
+			</StackPanel>
+		</StackPanel>
+	</ScrollViewer>
+</Page>
