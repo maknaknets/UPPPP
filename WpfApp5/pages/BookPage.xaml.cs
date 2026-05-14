@@ -2,6 +2,7 @@
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Navigation;
 
 namespace WpfApp5.pages
 {
@@ -9,122 +10,62 @@ namespace WpfApp5.pages
     {
         private Books _currentBook;
 
-        public BookPage(Books book)
+        public BookPage(Books selectedBook)
         {
             InitializeComponent();
-            _currentBook = book;
+            _currentBook = selectedBook;
             DataContext = _currentBook;
         }
 
         private void BtnBack_Click(object sender, RoutedEventArgs e)
         {
-            if (NavigationService.CanGoBack)
-            {
-                NavigationService.GoBack();
-            }
+            NavigationService.GoBack();
         }
 
-        private void BtnRead_Click(object sender, RoutedEventArgs e)
-        {
-            MessageBox.Show($"Открыта читалка для книги: {_currentBook.Title}", "Чтение", MessageBoxButton.OK, MessageBoxImage.Information);
-        }
-
-        private void UpdateUserList(string listType)
+        private void BtnSaveToList_Click(object sender, RoutedEventArgs e)
         {
             try
             {
-                int userId = Core.CurrentUser.UserId;
-                int bookId = _currentBook.BookId;
+                // Проверка на наличие ComboBox в XAML (ошибка CS0103 на скриншоте)
+                if (ComboListType == null || ComboListType.SelectedItem == null)
+                {
+                    MessageBox.Show("Выберите тип списка!");
+                    return;
+                }
 
+                // Исправлено: UserId вместо UserID
+                int currentUserId = Core.CurrentUser.UserId;
+                string selectedType = (ComboListType.SelectedItem as ComboBoxItem).Content.ToString();
+
+                // Исправлено: UserId и BookId вместо UserID и BookID
                 var existingEntry = Core.DB.UserReadingLists
-                    .FirstOrDefault(x => x.UserId == userId && x.BookId == bookId);
+                    .FirstOrDefault(l => l.UserId == currentUserId && l.BookId == _currentBook.BookId);
 
                 if (existingEntry != null)
                 {
-                    existingEntry.ListType = listType;
-                    existingEntry.AddedAt = DateTime.Now;
-                    MessageBox.Show($"Статус книги изменен на '{listType}'", "Обновление");
+                    existingEntry.ListType = selectedType;
+                    MessageBox.Show("Статус книги обновлен!");
                 }
                 else
                 {
-                    var newItem = new UserReadingLists
+                    // Создаем новую запись с учетом корректных имен полей
+                    UserReadingLists newListEntry = new UserReadingLists
                     {
-                        UserId = userId,
-                        BookId = bookId,
-                        ListType = listType,
-                        AddedAt = DateTime.Now
+                        UserId = currentUserId,       
+                        BookId = _currentBook.BookId, 
+                        ListType = selectedType,
+                        AddedAt = DateTime.Now        
                     };
-                    Core.DB.UserReadingLists.Add(newItem);
-                    MessageBox.Show($"Книга добавлена в список '{listType}'", "Успех");
+
+                    Core.DB.UserReadingLists.Add(newListEntry);
+                    MessageBox.Show("Книга добавлена в ваш список!");
                 }
 
                 Core.DB.SaveChanges();
             }
             catch (Exception ex)
             {
-                var message = ex.InnerException?.InnerException?.Message ?? ex.Message;
-                MessageBox.Show($"Ошибка БД: {message}", "Ошибка");
-            }
-        }
-
-        private void BtnAddToList_Click(object sender, RoutedEventArgs e)
-        {
-            UpdateUserList("Хочу прочитать");
-        }
-
-        private void BtnAddToReading_Click(object sender, RoutedEventArgs e)
-        {
-            UpdateUserList("Хочу прочитать");
-            BtnAddToReading.IsEnabled = false;
-            BtnAddToReading.Content = "В списке";
-        }
-
-        private void BtnMarkAsRead_Click(object sender, RoutedEventArgs e)
-        {
-            UpdateUserList("Прочитано");
-            BtnMarkAsRead.IsEnabled = false;
-            BtnAddToReading.IsEnabled = false;
-        }
-
-        private void BtnSendComplaint_Click(object sender, RoutedEventArgs e)
-        {
-            if (string.IsNullOrWhiteSpace(TxtComplaint.Text))
-            {
-                MessageBox.Show("Пожалуйста, введите текст жалобы.", "Внимание");
-                return;
-            }
-
-            try
-            {
-                var complaint = new Complaints
-                {
-                    ComplainantId = Core.CurrentUser.UserId,
-                    BookId = _currentBook.BookId,
-                    ComplaintText = TxtComplaint.Text,
-                    CreatedAt = DateTime.Now,
-                    Status = "Pending",
-                    Reason = "Жалоба от пользователя"
-                };
-
-                Core.DB.Complaints.Add(complaint);
-                Core.DB.SaveChanges();
-
-                MessageBox.Show("Жалоба успешно отправлена!", "Успех");
-                TxtComplaint.Clear();
-            }
-            catch (System.Data.Entity.Validation.DbEntityValidationException ex)
-            {
-                foreach (var validationErrors in ex.EntityValidationErrors)
-                {
-                    foreach (var validationError in validationErrors.ValidationErrors)
-                    {
-                        MessageBox.Show($"Свойство: {validationError.PropertyName} Ошибка: {validationError.ErrorMessage}");
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Критическая ошибка: {ex.Message}");
+                MessageBox.Show("Ошибка при сохранении: " + ex.Message);
             }
         }
     }
